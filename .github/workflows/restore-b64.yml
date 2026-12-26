@@ -14,14 +14,12 @@ jobs:
       - name: Apply chunk text fixes
         run: |
           python3 - << 'PY'
+          import re
           from pathlib import Path
           fixes = [
               ("_b64chunks/part16/01",
                "QGYDpEboZhBIoAcEgElBVROSWa+4deNjTHXoe6dbrwMEvNgAJqsr28qJMn0Jt",
                "QGYDpEboZhBIoAcEgElBVROSWa+4dePjTHXoe6dbrwMEvNgAJqsr28qJMn0Jt"),
-              ("_b64chunks/part08/00",
-               "Vd0CTJk2aNGnSpEmTJk2aNGnSpEmTJk2aNGn",
-               "Vd0CTJk2aNGnSpEmTJk2aNGn"),
           ]
           for path, old, new in fixes:
               p = Path(path)
@@ -38,6 +36,20 @@ jobs:
                   print("already", path)
               else:
                   raise SystemExit(f"marker missing {path}")
+          p = Path("_b64chunks/part08/00")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              pat = re.compile(r"(Vd0CTJk2a)(?:NGnSpEmTJk2a)+")
+              nt, n = pat.subn(lambda m: m.group(1) + "NGnSpEmTJk2a" * 8, t, count=1)
+              if n != 1:
+                  raise SystemExit(f"part08 run count {n}")
+              if nt != t:
+                  p.write_text(nt, encoding="utf-8")
+                  print("normalized part08/00")
+              else:
+                  print("part08/00 already normalized")
+          else:
+              print("part08/00 absent")
           PY
       - name: Restore exact image JSON
         run: python3 .github/fix_b64.py
