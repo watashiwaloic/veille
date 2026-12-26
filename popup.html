@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b16;
+      --panel: #0b1c33;
+      --line: #3ecfff;
+      --text: #d7f6ff;
+      --muted: #7eb4c9;
+      --gold: #ffe14a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 440px;
+      margin: 0;
+      padding: 18px 18px 20px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(62, 207, 255, 0.16), transparent 28%),
+        radial-gradient(circle at 88% 0%, rgba(255, 79, 216, 0.12), transparent 26%),
+        var(--bg);
+      color: var(--text);
+      font: 12px/1.45 ui-monospace, "Cascadia Mono", "Courier New", monospace;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .moon {
+      width: 28px;
+      height: 28px;
+      animation: moonGlow 2.8s ease-in-out infinite;
+    }
+    .moon canvas {
+      width: 28px;
+      height: 28px;
+      display: block;
+      image-rendering: pixelated;
+    }
+    @keyframes moonGlow {
+      0%, 100% { filter: drop-shadow(0 0 1px rgba(255, 214, 120, 0.35)); }
+      50% { filter: drop-shadow(0 0 5px rgba(255, 214, 120, 0.9)); }
+    }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      color: #7eecff;
+      text-shadow: 0 0 8px rgba(62, 207, 255, 0.8);
+    }
+    .head-side { display: flex; align-items: center; gap: 10px; }
+    .langs { display: flex; gap: 4px; }
+    button.lang {
+      width: auto;
+      margin: 0;
+      padding: 4px 7px;
+      background: transparent;
+      color: var(--muted);
+      box-shadow: inset 0 0 0 1px #1d4e6e;
+    }
+    button.lang.on { color: #d7f6ff; box-shadow: inset 0 0 0 1px #3ecfff; }
+    .tabs { display: flex; gap: 8px; }
+    .tabs .tab {
+      flex: 1;
+      width: auto;
+      margin: 0;
+      padding: 9px 8px;
+      background: #0b1c33;
+      color: var(--muted);
+      box-shadow: inset 0 0 0 2px #1d4e6e;
+    }
+    .tabs .tab.on {
+      color: var(--text);
+      background: #10304c;
+      box-shadow: inset 0 0 0 2px var(--line);
+    }
+    .tabs .tab.ping::after {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-left: 8px;
+      background: var(--gold);
+      vertical-align: 1px;
+    }
+    .view { display: none; }
+    .view.on { display: block; }
+    .panel {
+      margin-top: 14px;
+      padding: 16px;
+      background: linear-gradient(180deg, #10304c, var(--panel));
+      border: 2px solid var(--line);
+      box-shadow: 0 0 16px rgba(62, 207, 255, 0.16);
+    }
+    .xp-top { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
+    .preview-row { margin-bottom: 14px; }
+    .preview-row[hidden] { display: none !important; }
+    .xp-top b { color: var(--text); font-weight: 700; }
+    .segments { display: flex; gap: 4px; margin-top: 12px; }
+    .segments i {
+      flex: 1;
+      height: 8px;
+      background: #123048;
+      box-shadow: inset 0 0 0 1px #1d4e6e;
+    }
+    .segments i.on {
+      background: linear-gradient(#fff1a8, #3ecfff);
+      box-shadow: 0 0 6px #3ecfff;
+      animation: bar 1.8s ease-in-out infinite;
+    }
+    .segments i:nth-child(odd).on { animation-delay: .25s; }
+    @keyframes bar {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.35); }
+    }
+    .medal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 18px;
+      color: var(--text);
+      letter-spacing: 0.12em;
+      font-size: 11px;
+    }
+    .subhead {
+      margin-top: 12px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      font-size: 10px;
+    }
+    .medals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-height: 250px;
+      margin-top: 10px;
+      padding-right: 6px;
+      overflow-y: auto;
+    }
+    .medals.fest { max-height: 168px; }
+    .medals::-webkit-scrollbar { width: 8px; }
+    .medals::-webkit-scrollbar-thumb { background: #2a6d86; }
+    .medal {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 76px;
+      margin: 0;
+      padding: 10px 12px;
+      text-align: left;
+      background: rgba(5, 14, 28, 0.72);
+      border: 1px solid rgba(126, 200, 255, 0.28);
+    }
+    .frame {
+      width: 46px;
+      height: 46px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      background: #071423;
+      box-shadow: inset 0 0 0 2px #3ecfff;
+    }
+    .frame img { width: 40px; height: 40px; image-rendering: pixelated; display: block; }
+    .reel i {
+      display: block;
+      width: 40px;
+      height: 40px;
+      background-repeat: no-repeat;
+      background-size: 160px 40px;
+      image-rendering: pixelated;
+    }
+    .medal.on .reel i { animation: reel 1.05s steps(4) infinite; }
+    .medal.on.m-apogee .reel i,
+    .medal.on.m-phare .reel i { animation-duration: 0.7s; }
+    .medal.on.m-songe .reel i,
+    .medal.on.m-cycle .reel i { animation-duration: 1.4s; }
+    .medal.lock .reel i { animation: none; background-position: 0 0; }
+    @keyframes reel { to { background-position-x: -160px; } }
+    .copy { min-width: 0; }
+    .copy b {
+      display: block;
+      margin: 0 0 5px;
+      color: #e9f8ff;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .copy span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+    .reel b { display: block; width: 40px; height: 40px; }
+    .medal.on.m-spark .frame img { animation: spark 1.8s ease-in-out infinite; }
+    .medal.on.m-warm .frame img { animation: candle 1.5s ease-in-out infinite; }
+    .medal.on.m-warm .frame { animation: warmglow 2.2s ease-in-out infinite; }
+    .medal.on.m-sites3 .frame img { animation: floaty 2.6s ease-in-out infinite; }
+    .medal.on.m-min30 .frame img { animation: tilt 3s ease-in-out infinite; }
+    .medal.on.m-streak3 .frame img { animation: beats 2s ease-in-out infinite; }
+    .medal.on.m-hour .frame img { animation: hourspin 3.2s ease-in-out infinite; }
+    .medal.on.m-hour .frame { animation: gold 2.4s ease-in-out infinite; }
+    .medal.on.m-sites10 .frame img { animation: drift 2.8s ease-in-out infinite; }
+    .medal.on.m-level5 .frame img { animation: crescent 2.8s ease-in-out infinite; }
+    .medal.on.m-level5 .frame { animation: luna 2.6s ease-in-out infinite; }
+    .medal.on.m-brume .reel b { animation: fog 3.2s ease-in-out infinite; }
+    .medal.on.m-semaine .reel b { animation: week 2.4s ease-in-out infinite; }
+    .medal.on.m-archipel .reel b { animation: isles 2.8s ease-in-out infinite; }
+    .medal.on.m-phare .reel b { animation: flare 1.4s ease-in-out infinite; }
+    .medal.on.m-phare .frame { animation: beam 1.6s ease-in-out infinite; }
+    .medal.on.m-songe .reel b { animation: dream 8s linear infinite; }
+    .medal.on.m-cycle .reel b { animation: orbit 3.6s ease-in-out infinite; }
+    .medal.on.m-atlas .reel b { animation: leaf 2.6s ease-in-out infinite; }
+    .medal.on.m-atlas .frame { animation: mapglow 2.8s ease-in-out infinite; }
+    .medal.on.m-apogee .reel b { animation: peak 2s ease-in-out infinite; }
+    .medal.on.m-halloween .reel b { animation: wobble 1.6s ease-in-out infinite; }
+    .medal.on.m-noel .reel b { animation: twinkle 1.4s ease-in-out infinite; }
+    .medal.on.m-minuit .reel b { animation: burst 1.8s ease-in-out infinite; }
+    .medal.on.m-amour .reel b { animation: heart 1.1s ease-in-out infinite; }
+    .medal.on.m-solstice .reel b { animation: turn 4s ease-in-out infinite; }
+    .medal.on.m-lanternes .reel b { animation: lantern 2s ease-in-out infinite; }
+    .m-spark .frame { box-shadow: inset 0 0 0 2px #ffe14a; }
+    .m-warm .frame { box-shadow: inset 0 0 0 2px #ff9a3c; }
+    .m-sites3 .frame { box-shadow: inset 0 0 0 2px #7ec8ff; }
+    .m-min30 .frame { box-shadow: inset 0 0 0 2px #d7f6ff; }
+    .m-streak3 .frame { box-shadow: inset 0 0 0 2px #b388ff; }
+    .m-hour .frame { box-shadow: inset 0 0 0 2px #ffe14a; }
+    .m-sites10 .frame { box-shadow: inset 0 0 0 2px #5dffe1; }
+    .m-level5 .frame { box-shadow: inset 0 0 0 2px #b388ff; }
+    .m-brume .frame { box-shadow: inset 0 0 0 2px #9ad0e6; }
+    .m-semaine .frame { box-shadow: inset 0 0 0 2px #7aa2ff; }
+    .m-archipel .frame { box-shadow: inset 0 0 0 2px #3ecfff; }
+    .m-phare .frame { box-shadow: inset 0 0 0 2px #fff1a8; }
+    .m-songe .frame { box-shadow: inset 0 0 0 2px #d2a6ff; }
+    .m-cycle .frame { box-shadow: inset 0 0 0 2px #ff7ad9; }
+    .m-atlas .frame { box-shadow: inset 0 0 0 2px #8dff6a; }
+    .m-apogee .frame { box-shadow: inset 0 0 0 2px #fff6c2; }
+    .medal.lock { opacity: 0.48; }
+    .medal.lock .frame { box-shadow: inset 0 0 0 2px #35566a; }
+    .medal.lock .copy b { color: #8eacbc; }
+    @keyframes spark {
+      0%, 100% { filter: brightness(1); transform: scale(1); }
+      50% { filter: brightness(1.55) drop-shadow(0 0 3px #ffe14a); transform: scale(1.08); }
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes warmglow {
+      0%, 100% { box-shadow: inset 0 0 0 2px #e0a050; }
+      50% { box-shadow: inset 0 0 0 2px #ffd56a, 0 0 10px rgba(255, 190, 80, 0.8); }
+    }
+    @keyframes tilt {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes beats {
+      0%, 100% { filter: brightness(1); transform: scale(1); }
+      35% { filter: brightness(1.7); transform: scale(1.1); }
+      55% { filter: brightness(0.85); transform: scale(0.94); }
+      75% { filter: brightness(1.45); transform: scale(1.06); }
+    }
+    @keyframes gold {
+      0%, 100% { box-shadow: inset 0 0 0 2px #ffe14a; }
+      50% { box-shadow: inset 0 0 0 2px #fff6c2, 0 0 10px rgba(255, 225, 74, 0.75); }
+    }
+    @keyframes drift {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      50% { transform: translateX(2px); filter: brightness(1.4); }
+    }
+    @keyframes luna {
+      0%, 100% { box-shadow: inset 0 0 0 2px #b388ff; }
+      50% { box-shadow: inset 0 0 0 2px #eadcff, 0 0 10px rgba(179, 136, 255, 0.8); }
+    }
+    @keyframes fog {
+      0%, 100% { filter: brightness(0.85); transform: scale(0.96); }
+      50% { filter: brightness(1.35); transform: scale(1.05); }
+    }
+    @keyframes week {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(3px); }
+    }
+    @keyframes isles {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(2px, -2px); }
+      50% { transform: translate(0, 2px); }
+      75% { transform: translate(-2px, -1px); }
+    }
+    @keyframes beam {
+      0%, 100% { box-shadow: inset 0 0 0 2px #fff1a8; }
+      50% { box-shadow: inset 0 0 0 2px #fff, 0 0 14px rgba(255, 241, 168, 0.95); }
+    }
+    @keyframes dream { to { transform: rotate(360deg); } }
+    @keyframes orbit {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(12deg) scale(1.08); }
+    }
+    @keyframes mapglow {
+      0%, 100% { box-shadow: inset 0 0 0 2px #8dff6a; }
+      50% { box-shadow: inset 0 0 0 2px #d6ffb0, 0 0 10px rgba(141, 255, 106, 0.7); }
+    }
+    @keyframes peak {
+      0%, 100% { filter: brightness(1); transform: scale(1); }
+      50% { filter: brightness(1.7) drop-shadow(0 0 4px #fff6c2); transform: scale(1.14); }
+    }
+    @keyframes candle {
+      0%, 100% { filter: brightness(0.85); transform: scale(0.94) rotate(-3deg); }
+      30% { filter: brightness(1.5); transform: scale(1.06) rotate(2deg); }
+      55% { filter: brightness(1.05); transform: scale(0.98) rotate(-1deg); }
+      80% { filter: brightness(1.65) drop-shadow(0 0 3px #ffb45a); transform: scale(1.08) rotate(3deg); }
+    }
+    @keyframes hourspin {
+      0%, 100% { transform: rotate(0deg) scale(1); filter: brightness(1); }
+      50% { transform: rotate(18deg) scale(1.06); filter: brightness(1.45); }
+    }
+    @keyframes crescent {
+      0%, 100% { transform: rotate(-10deg) translateY(0); filter: brightness(1); }
+      50% { transform: rotate(10deg) translateY(-2px); filter: brightness(1.4); }
+    }
+    @keyframes flare {
+      0%, 100% { filter: brightness(0.9); transform: scale(1); }
+      40% { filter: brightness(1.8) drop-shadow(0 0 4px #fff1a8); transform: scale(1.1); }
+    }
+    @keyframes leaf {
+      0%, 100% { filter: brightness(0.9); transform: scale(0.96); }
+      50% { filter: brightness(1.45) drop-shadow(0 0 3px #8dff6a); transform: scale(1.07); }
+    }
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(8deg) scale(1.06); }
+    }
+    @keyframes twinkle {
+      0%, 100% { filter: brightness(0.8); transform: scale(0.95); }
+      50% { filter: brightness(1.7) drop-shadow(0 0 3px #fff); transform: scale(1.08); }
+    }
+    @keyframes burst {
+      0%, 100% { transform: scale(0.92) rotate(0deg); filter: brightness(1); }
+      50% { transform: scale(1.14) rotate(8deg); filter: brightness(1.6); }
+    }
+    @keyframes heart {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.14); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+    }
+    @keyframes turn {
+      0%, 100% { transform: rotate(-12deg); filter: brightness(1); }
+      50% { transform: rotate(12deg); filter: brightness(1.35); }
+    }
+    @keyframes lantern {
+      0%, 100% { transform: rotate(-4deg) translateY(0); filter: brightness(0.9); }
+      50% { transform: rotate(4deg) translateY(-3px); filter: brightness(1.5); }
+    }
+    #fresh {
+      margin-top: 14px;
+      padding: 16px;
+      text-align: center;
+      line-height: 1.3;
+      background: rgba(255, 225, 74, 0.08);
+      border: 1px solid rgba(255, 225, 74, 0.28);
+    }
+    #fresh span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+    }
+    #fresh b {
+      display: block;
+      color: var(--gold);
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+    #fresh:empty { display: none; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .row strong { display: block; margin-bottom: 6px; letter-spacing: 0.06em; }
+    .hint, legend, label.choice span, #status { color: var(--muted); }
+    .hint { display: block; line-height: 1.45; }
+    .switch { position: relative; width: 44px; height: 20px; flex: none; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #123048; box-shadow: inset 0 0 0 2px #3ecfff; cursor: pointer; }
+    .slider:before { content: ""; position: absolute; width: 14px; height: 10px; left: 3px; top: 4px; background: #7eecff; }
+    .switch input:checked + .slider { background: #145e4a; }
+    .switch input:checked + .slider:before { transform: translateX(20px); background: #b6ff57; }
+    fieldset { margin: 14px 0 0; padding: 16px; border: 0; }
+    legend { display: block; margin: 0 0 10px; padding: 0; letter-spacing: 0.12em; font-size: 10px; }
+    label.choice { display: flex; gap: 12px; align-items: flex-start; padding: 8px 6px; cursor: pointer; }
+    label.choice input { margin-top: 2px; flex: none; }
+    label.choice + label.choice { margin-top: 4px; }
+    label.choice.locked { opacity: 0.55; }
+    .tag {
+      position: relative;
+      display: inline-block;
+      margin-left: 6px;
+      color: var(--gold);
+      font-style: normal;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+    }
+    .pro-mark { position: relative; display: inline-block; }
+    .dust {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    #siteLock { margin: 0 0 8px; }
+    #siteLock[hidden] { display: none !important; }
+    #buyBox[hidden] { display: none !important; }
+    .keyline {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+    }
+    .keyline input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      background: #071423;
+      color: var(--text);
+      box-shadow: inset 0 0 0 2px #3ecfff;
+      font: inherit;
+      letter-spacing: 0.04em;
+    }
+    label.choice b { display: block; margin: 0; font-weight: 700; line-height: 1.3; }
+    label.choice span { display: block; margin-top: 4px; line-height: 1.4; }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px;
+      border: 0;
+      background: #143e62;
+      color: #dff8ff;
+      letter-spacing: 0.08em;
+      box-shadow: inset 0 0 0 2px #7eecff;
+      cursor: pointer;
+    }
+    button:hover { background: #1c5d8f; }
+    .panel .row + .row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(62, 207, 255, 0.16);
+    }
+    body.calm .moon,
+    body.calm .segments i,
+    body.calm .reel i,
+    body.calm .reel b,
+    body.calm .frame,
+    body.calm .frame img {
+      animation: none !important;
+    }
+    #status { min-height: 1.1em; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="moon"><canvas width="16" height="16"></canvas></div><h1 data-i18n="brand">VEILLE</h1></div>
+    <div class="head-side">
+      <div class="langs">
+        <button type="button" class="lang on" data-lang="fr">FR</button>
+        <button type="button" class="lang" data-lang="en">EN</button>
+      </div>
+      <span id="level">NV 1 LECTEUR</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" class="tab on" data-tab="veille" data-i18n="tabVeille">VEILLE</button>
+    <button type="button" class="tab" data-tab="medals" id="tabMedals" data-i18n="tabMedals">MÉDAILLES</button>
+  </nav>
+
+  <div id="view-veille" class="view on">
+    <section class="panel">
+      <div class="row">
+        <div>
+          <strong data-i18n="onTitle">ACTIF</strong>
+          <span class="hint" data-i18n="onHint">Tous les sites, sauf exception.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="enabled">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <strong data-i18n="calmTitle">CALME</strong>
+          <span class="hint" data-i18n="calmHint">Arrête les lunes, les étoiles et la barre.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="calm">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <strong data-i18n="mediaTitle">IMAGES</strong>
+          <span class="hint" data-i18n="mediaHint">Baisse le blanc des photos et des vidéos. Sans les inverser.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="dimMedia" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <div>
+          <strong data-i18n="soundTitle">SON</strong>
+          <span class="hint" data-i18n="soundHint">Tintement des médailles et clic des thèmes.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="sound" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <fieldset class="panel">
+      <legend data-i18n="themeLegend">THÈME</legend>
+      <label class="choice"><input type="radio" name="theme" value="warm"><div><b data-i18n="themeWarm">Nuit chaude</b><span data-i18n="themeWarmHint">Peu de bleu. Le soir.</span></div></label>
+      <label class="choice"><input type="radio" name="theme" value="soft"><div><b><span data-i18n="themeSoft">Neutre doux</span> <em class="tag">PRO</em></b><span data-i18n="themeSoftHint">Gris calme.</span></div></label>
+      <label class="choice"><input type="radio" name="theme" value="paper"><div><b><span data-i18n="themePaper">Papier</span> <em class="tag">PRO</em></b><span data-i18n="themePaperHint">Sépia, lecture longue.</span></div></label>
+      <label class="choice"><input type="radio" name="theme" value="focus"><div><b><span data-i18n="themeFocus">Focus</span> <em class="tag">PRO</em></b><span data-i18n="themeFocusHint">Ardoise, pour travailler.</span></div></label>
+    </fieldset>
+
+    <section class="panel" id="buyBox">
+      <strong class="pro-mark"><span data-i18n="proTitle">VEILLE PRO</span></strong>
+      <span class="hint" id="proHint" data-i18n="proPitch">Neutre doux, Papier, Focus, et le réglage par site. Un seul paiement.</span>
+      <button id="checkout" type="button" data-i18n="checkout">DÉBLOQUER</button>
+      <label class="keyline"><span data-i18n="keyLabel">CLÉ</span>
+        <input id="licenseKey" type="text" autocomplete="off" spellcheck="false" placeholder="colle la clé reçue">
+      </label>
+      <button id="activate" type="button" data-i18n="activate">ACTIVER LA CLÉ</button>
+    </section>
+
+    <fieldset class="panel" id="siteBox">
+      <legend id="siteLegend">CE SITE</legend>
+      <p class="hint" id="siteLock" data-i18n="siteLock">Réglage par site inclus dans Veille Pro.</p>
+      <label class="choice"><input type="radio" name="site" value="follow"><div><b data-i18n="siteFollow">Réglage global</b></div></label>
+      <label class="choice"><input type="radio" name="site" value="force"><div><b data-i18n="siteForce">Forcer ce thème</b></div></label>
+      <label class="choice"><input type="radio" name="site" value="off"><div><b data-i18n="siteOff">Laisser en clair</b></div></label>
+    </fieldset>
+
+    <button id="reapply" type="button" data-i18n="reapply">RÉAPPLIQUER</button>
+    <div id="status"></div>
+  </div>
+
+  <div id="view-medals" class="view">
+    <section class="panel">
+      <div class="row preview-row" hidden>
+        <div>
+          <strong data-i18n="previewTitle">APERÇU</strong>
+          <span class="hint" data-i18n="previewHint">Anime toutes les médailles. Ta progression ne change pas.</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="preview">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="xp-top"><b data-i18n="exp">EXP</b><span id="xpText">0 / 40</span></div>
+      <div class="segments" id="segments"></div>
+      <div class="medal-head"><b data-i18n="medalsTitle">MÉDAILLES</b><span id="medalCount">0 / 22</span></div>
+      <div class="subhead" data-i18n="pathTitle">PARCOURS</div>
+      <div class="medals" id="medals"></div>
+      <div class="subhead" id="festHead">FÊTES</div>
+      <div class="medals fest" id="festivals"></div>
+      <div id="fresh"></div>
+    </section>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="progress.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
