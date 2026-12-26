@@ -1,0 +1,12 @@
+/* Filet de sécurité avant le script. Le thème exact est ensuite posé en inline. */
+html.eye-on {
+  color-scheme: dark !important;
+  background-color: #1a1816 !important;
+  background-image: none !important;
+}
+
+html.eye-on body {
+  background-color: #1a1816 !important;
+  background-image: none !important;
+  color: #e8e4dc !important;
+}
