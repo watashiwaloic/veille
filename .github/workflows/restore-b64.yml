@@ -20,6 +20,9 @@ jobs:
               ("_b64chunks/part16/01",
                "QGYDpEboZhBIoAcEgElBVROSWa+4deNjTHXoe6dbrwMEvNgAJqsr28qJMn0Jt",
                "QGYDpEboZhBIoAcEgElBVROSWa+4dePjTHXoe6dbrwMEvNgAJqsr28qJMn0Jt"),
+              ("_b64chunks/part15/03",
+               "gj4DZZkUMjBAMNNh3PR4WpzotsrdLaHJakYPk4SzvbdmvtWBK",
+               "gj4DZZkUMjBAMNNh3PR4WpzocsrdLaHJakYPk4SzvbdmvtWBK"),
           ]
           for path, old, new in fixes:
               p = Path(path)
@@ -50,6 +53,21 @@ jobs:
                   print("part08/00 already normalized")
           else:
               print("part08/00 absent")
+          p = Path("_b64chunks/part13/05")
+          if p.exists():
+              t = p.read_text(encoding="utf-8")
+              unit = "ySUSIcklEiHJJRIh"
+              pat = re.compile("(?:" + re.escape(unit) + "){5,}")
+              nt, n = pat.subn(unit * 5, t, count=1)
+              if n != 1:
+                  raise SystemExit(f"part13 run count {n}")
+              if nt != t:
+                  p.write_text(nt, encoding="utf-8")
+                  print("normalized part13/05", len(t), "->", len(nt))
+              else:
+                  print("part13/05 already normalized")
+          else:
+              print("part13/05 absent")
           PY
       - name: Restore exact image JSON
         run: python3 .github/fix_b64.py
